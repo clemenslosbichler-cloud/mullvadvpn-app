@@ -17,8 +17,9 @@ pub const MAX_DATAGRAM_SIZE: usize = u16::MAX as usize;
 ///
 /// # Cancel safety
 ///
-/// Both methods must be cancel safe. A caller may drop a [Self::recv] future before it completes,
-/// and an implementation that loses a datagram when that happens would drop packets silently.
+/// Both methods must be cancel safe. The [multiplexer](crate::multiplexer) polls [Self::recv] on
+/// every transport it is racing and drops all but the first to complete, so an implementation
+/// that loses data when its `recv` future is dropped would silently drop packets.
 #[async_trait]
 pub trait ObfuscatedTransport: Send + Sync {
     /// Obfuscate `packet` and send it to the remote.
