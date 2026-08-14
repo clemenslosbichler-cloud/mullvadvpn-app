@@ -30,6 +30,7 @@ pub struct Settings {
 /// Obfuscates the WireGuard header in place and forwards the packet to the LWO/WG server.
 pub struct Lwo {
     remote_socket: BypassSocket<UdpSocket>,
+    server_addr: SocketAddr,
     /// Key that the server obfuscates incoming packets with.
     rx_key: PublicKey,
     /// Key to obfuscate outgoing packets with.
@@ -48,6 +49,7 @@ impl Lwo {
 
         Ok(Self {
             remote_socket,
+            server_addr: settings.server_addr,
             rx_key: settings.client_public_key.clone(),
             tx_key: settings.server_public_key.clone(),
         })
@@ -65,6 +67,10 @@ impl ObfuscatedTransport for Lwo {
         let n = self.remote_socket.recv(buf).await?;
         deobfuscate(&mut buf[..n], self.rx_key.as_bytes());
         Ok(n)
+    }
+
+    fn endpoint(&self) -> SocketAddr {
+        self.server_addr
     }
 
     fn packet_overhead(&self) -> u16 {
